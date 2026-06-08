@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test: Actos Administrativos (Ley 39/2015)</title>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #3498db; --success: #27ae60; --danger: #e74c3c; --warning: #f39c12; --light: #f8f9fa; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: white; color: var(--primary); margin: 0; line-height: 1.5; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        header { text-align: center; border-bottom: 3px solid var(--secondary); margin-bottom: 25px; padding-bottom: 10px; }
+        .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 30px; }
+        button { padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; font-size: 0.9rem; }
+        .btn-block { background-color: var(--secondary); color: white; }
+        .btn-mixed { background-color: var(--primary); color: white; }
+        .btn-errors { background-color: var(--warning); color: white; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        .quiz-card { background: var(--light); padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid var(--secondary); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        .options-list { list-style: none; padding: 0; margin: 15px 0; }
+        .options-list li { background: white; margin: 8px 0; padding: 12px; border: 1px solid #ddd; border-radius: 5px; cursor: pointer; }
+        .options-list li:hover { border-color: var(--secondary); }
+        .options-list li.correct { background-color: #d4edda; border-color: #c3e6cb; color: #155724; font-weight: bold; }
+        .options-list li.incorrect { background-color: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .feedback { margin-top: 15px; padding: 15px; border-radius: 6px; display: none; background: white; border: 1px solid #ddd; }
+        .art-ref { font-weight: bold; color: var(--secondary); display: block; margin-bottom: 5px; }
+        .error-reason { color: var(--danger); font-style: italic; display: block; margin-top: 10px; border-top: 1px solid #eee; padding-top: 5px; }
+        #status-bar { position: sticky; top: 0; background: white; padding: 15px; border-bottom: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; z-index: 1000; }
+        .hidden { display: none; }
+        .score-summary { text-align: center; font-size: 1.5rem; padding: 20px; font-weight: bold; }
+        @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } #status-bar { flex-direction: column; gap: 10px; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header id="header-main">
+        <h1>Actos Administrativos</h1>
+        <p>Ley 39/2015 (Artículos 32 al 52)</p>
+    </header>
+
+    <div id="main-menu" class="menu-grid">
+        <button class="btn-block" onclick="startTest('b1')">Art. 32-33 (Plazos y Urgencia)</button>
+        <button class="btn-block" onclick="startTest('b2')">Art. 34-38 (Producción y Forma)</button>
+        <button class="btn-block" onclick="startTest('b3')">Art. 39 (Eficacia)</button>
+        <button class="btn-block" onclick="startTest('b4')">Art. 40-44 (Notificaciones)</button>
+        <button class="btn-block" onclick="startTest('b5')">Art. 47 (Nulidad de pleno derecho)</button>
+        <button class="btn-block" onclick="startTest('b6')">Art. 48 (Anulabilidad)</button>
+        <button class="btn-block" onclick="startTest('b7')">Art. 49-52 (Conservación y Convalidación)</button>
+        <button class="btn-mixed" onclick="startTest('mixed')">Simulacro Mixto (30 preguntas)</button>
+        <button class="btn-errors" onclick="reviewErrors()">Repasar Errores</button>
+    </div>
+
+    <div id="test-area" class="hidden">
+        <div id="status-bar">
+            <span id="test-title">Test</span>
+            <span id="live-score">Nota: -</span>
+            <button onclick="exitTest()">Volver al Menú</button>
+        </div>
+        <div id="questions-container"></div>
+        <div id="final-results" class="hidden">
+            <div class="score-summary" id="score-text"></div>
+            <div style="text-align:center"><button class="btn-mixed" onclick="exitTest()">Finalizar Repaso</button></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // BASE DE DATOS DE PREGUNTAS (Selección representativa de alta calidad)
+    const db = [
+        // BLOQUE 1: Art 32-33
+        { id: 1, block: 'b1', q: "¿Cuál es el límite máximo de ampliación de los plazos establecidos si las circunstancias lo aconsejan?", a: "La mitad del plazo original.", b: "Un tercio del plazo original.", c: "El mismo tiempo que el plazo original.", d: "10 días naturales adicionales.", correct: "a", art: "Art. 32.1", expl: "La Administración podrá conceder una ampliación de los plazos que no exceda de la mitad de los mismos.", err: "Error habitual: Confundir 'mitad' con 'reducir a la mitad' (que es urgencia)." },
+        { id: 2, block: 'b1', q: "¿Cuándo se aplica obligatoriamente la ampliación de plazos por el tiempo máximo permitido?", a: "En procedimientos de responsabilidad patrimonial.", b: "En procedimientos tramitados por misiones diplomáticas u oficinas consulares.", c: "Cuando lo solicite el interesado por causa de enfermedad.", d: "En periodos de vacaciones estivales.", correct: "b", art: "Art. 32.2", expl: "La ampliación por el máximo se aplicará en todo caso a procedimientos tramitados por misiones diplomáticas y consulares.", err: "Trampa: Pensar que la ampliación siempre es discrecional de la Administración." },
+        { id: 3, block: 'b1', q: "¿Cabe algún recurso contra el acuerdo que resuelva sobre la ampliación de plazos?", a: "Sí, recurso de alzada.", b: "Sí, recurso de reposición.", c: "No cabe recurso alguno.", d: "Solo ante el Tribunal Superior de Justicia.", correct: "c", art: "Art. 32.3", expl: "Los acuerdos sobre ampliación de plazos o su denegación no serán susceptibles de recurso.", err: "Suele creerse que todo acto administrativo es recurrible de forma independiente." },
+        { id: 4, block: 'b1', q: "En la tramitación de urgencia, los plazos del procedimiento ordinario se reducen a la mitad, EXCEPTO:", a: "Los plazos de prueba.", b: "Los relativos a la presentación de solicitudes y recursos.", c: "El plazo de audiencia al interesado.", d: "El plazo para emitir informes preceptivos.", correct: "b", art: "Art. 33.1", expl: "Se reducirán a la mitad los plazos, salvo los relativos a la presentación de solicitudes y recursos.", err: "Confusión literal: Se suele pensar que la urgencia afecta a la fase de inicio por parte del ciudadano." },
+        
+        // BLOQUE 2: Art 34-38
+        { id: 5, block: 'b2', q: "¿Deben ser motivados los actos que se separen del criterio seguido en actuaciones precedentes?", a: "No, la Administración es libre de cambiar de criterio.", b: "Solo si el interesado lo solicita previamente.", c: "Sí, con sucinta referencia de hechos y fundamentos de derecho.", d: "Solo si el criterio anterior era de un órgano superior.", correct: "c", art: "Art. 35.1.c", expl: "Serán motivados los actos que se separen del criterio seguido en actuaciones precedentes.", err: "La arbitrariedad está prohibida; el cambio de criterio debe justificarse legalmente." },
+        { id: 6, block: 'b2', q: "¿En qué forma se producirán los actos administrativos por regla general?", a: "Verbalmente ante el interesado.", b: "Por escrito a través de medios electrónicos.", c: "Mediante comparecencia personal en registro.", d: "Por correo certificado con acuse de recibo.", correct: "b", art: "Art. 36.1", expl: "Los actos administrativos se producirán por escrito a través de medios electrónicos, a menos que su naturaleza exija otra forma.", err: "Se olvida que la Ley 39/2015 impone la administración electrónica como norma, no como opción." },
+        { id: 7, block: 'b2', q: "El principio de inderogabilidad singular implica que:", a: "Un órgano superior puede vulnerar un reglamento mediante una resolución particular.", b: "Las resoluciones particulares no pueden vulnerar lo establecido en una disposición general.", c: "Solo el autor del reglamento puede dictar actos que lo contradigan.", d: "Los reglamentos no obligan a los Ministros.", correct: "b", art: "Art. 37.1", expl: "Las resoluciones particulares no podrán vulnerar lo establecido en una disposición de carácter general.", err: "Trampa de jerarquía: Se suele creer erróneamente que la jerarquía del órgano prevalece sobre la jerarquía de la norma." },
+        
+        // BLOQUE 3: Art 39
+        { id: 8, block: 'b3', q: "¿Desde qué fecha se presumen válidos y producen efectos los actos administrativos?", a: "Desde que se notifican.", b: "Desde la fecha en que se dicten, salvo disposición contraria.", c: "Desde su publicación en el Boletín Oficial.", d: "Transcurridos 10 días desde su firma.", correct: "b", art: "Art. 39.1", expl: "Los actos se presumirán válidos y producirán efectos desde la fecha en que se dicten.", err: "Error crítico: Confundir 'eficacia' (posibilidad de producir efectos) con 'notificación' (condición para la obligatoriedad)." },
+        { id: 9, block: 'b3', q: "¿Puede un acto administrativo tener eficacia retroactiva si produce efectos favorables al interesado?", a: "Nunca, la retroactividad está prohibida por la Constitución.", b: "Sí, siempre que no lesione derechos de otras personas y los hechos existieran en la fecha de retroacción.", c: "Solo si lo autoriza el Consejo de Ministros.", d: "Sí, sin límite de tiempo ni condiciones.", correct: "b", art: "Art. 39.3", expl: "Excepcionalmente podrá otorgarse eficacia retroactiva cuando produzcan efectos favorables, con las cautelas mencionadas.", err: "Se suele ignorar el requisito de que los supuestos de hecho debían existir ya en la fecha a que se retrotrae." },
+
+        // BLOQUE 4: Art 40-44
+        { id: 10, block: 'b4', q: "¿Qué plazo tiene la Administración para cursar una notificación desde que el acto haya sido dictado?", a: "5 días hábiles.", b: "10 días hábiles.", c: "15 días naturales.", d: "20 días hábiles.", correct: "b", art: "Art. 40.2", expl: "Toda notificación deberá ser cursada dentro del plazo de diez días.", err: "Ojo: Es un plazo administrativo, por tanto son días HÁBILES según el Art. 30." },
+        { id: 11, block: 'b4', q: "En una notificación en papel, si no hay nadie en el domicilio, ¿cuándo se repetirá el intento?", a: "A la hora siguiente.", b: "Una sola vez y en hora distinta dentro de los tres días siguientes.", c: "Tres veces en días consecutivos.", d: "No se repite, se publica directamente en el BOE.", correct: "b", art: "Art. 42.2", expl: "El intento se repetirá por una sola vez y en una hora distinta dentro de los tres días siguientes.", err: "Confusión con el margen de 3 horas: el segundo intento debe respetar un margen de 3 horas respecto al primero." },
+        { id: 12, block: 'b4', q: "Una notificación electrónica obligatoria se entiende RECHAZADA si no se accede al contenido en:", a: "24 horas.", b: "5 días hábiles.", c: "10 días naturales.", d: "10 días hábiles.", correct: "c", art: "Art. 43.2", expl: "Se entenderá rechazada cuando hayan transcurrido diez días naturales sin que se acceda a su contenido.", err: "¡TRAMPA TÍPICA! En notificaciones electrónicas el plazo es NATURAL, no hábil." },
+        { id: 13, block: 'b4', q: "¿Cuál es el medio OBLIGATORIO para realizar una notificación que ha resultado infructuosa por otros medios?", a: "Tablón de anuncios del Ayuntamiento.", b: "Boletín Oficial de la Provincia.", c: "Boletín Oficial del Estado (BOE).", d: "Página web de la Administración actuante.", correct: "c", art: "Art. 44", expl: "La notificación se hará por medio de un anuncio publicado en el Boletín Oficial del Estado.", err: "Aunque existan medios complementarios, el BOE es el único obligatorio para dar por cumplido el trámite." },
+
+        // BLOQUE 5: Art 47
+        { id: 14, block: 'b5', q: "Un acto dictado por un órgano manifiestamente incompetente por razón de la MATERIA es:", a: "Anulable.", b: "Nulo de pleno derecho.", c: "Válido si se ratifica.", d: "Una irregularidad no invalidante.", correct: "b", art: "Art. 47.1.b", expl: "Son nulos de pleno derecho los dictados por órgano manifiestamente incompetente por razón de la materia o del territorio.", err: "Si la incompetencia fuera jerárquica, el acto sería anulable. La materia es nulidad radical." },
+        { id: 15, block: 'b5', q: "¿Son nulas de pleno derecho las disposiciones administrativas que vulneren la Constitución?", a: "No, son solo anulables.", b: "Sí, siempre.", c: "Solo si lo declara el Tribunal Supremo.", d: "Depende de la jerarquía del órgano emisor.", correct: "b", art: "Art. 47.2", expl: "También serán nulas de pleno derecho las disposiciones administrativas que vulneren la Constitución o las leyes.", err: "Se suele confundir el régimen de los actos (Art 47.1) con el de las disposiciones generales (Art 47.2)." },
+
+        // BLOQUE 6: Art 48
+        { id: 16, block: 'b6', q: "¿Cuándo determina la anulabilidad un defecto de forma?", a: "Siempre que haya un error de escritura.", b: "Cuando el acto carezca de requisitos indispensables para alcanzar su fin o dé lugar a la indefensión.", c: "Nunca, la forma no invalida el fondo.", d: "Solo en el ámbito tributario.", correct: "b", art: "Art. 48.2", expl: "El defecto de forma sólo determinará la anulabilidad cuando carezca de requisitos formales indispensables o cause indefensión.", err: "La regla general es la conservación del acto pese a defectos de forma leves." },
+        { id: 17, block: 'b6', q: "La realización de actuaciones fuera del tiempo establecido implica anulabilidad:", a: "En todo caso.", b: "Solo si así lo impone la naturaleza del término o plazo.", c: "Nunca, el tiempo es un plazo no preclusivo para la Administración.", d: "Solo si el interesado presenta queja en 24 horas.", correct: "b", art: "Art. 48.3", expl: "Solo implicará la anulabilidad cuando así lo imponga la naturaleza del término o plazo.", err: "Se cree que cualquier retraso de la Administración anula el proceso. Es falso." },
+
+        // BLOQUE 7: Art 49-52
+        { id: 18, block: 'b7', q: "¿Qué debe hacer el órgano que declara la nulidad de las actuaciones respecto a los actos cuyo contenido se hubiese mantenido igual de no haberse cometido la infracción?", a: "Anularlos también por seguridad.", b: "Disponer siempre su conservación.", c: "Pedir opinión al interesado.", d: "Suspenderlos hasta nuevo aviso.", correct: "b", art: "Art. 51", expl: "El órgano dispondrá siempre la conservación de aquellos actos y trámites cuyo contenido se hubiera mantenido igual.", err: "Es una obligación ('dispondrá'), no una facultad discrecional." },
+        { id: 19, block: 'b7', q: "¿Qué tipo de actos son susceptibles de CONVALIDACIÓN por la Administración?", a: "Los actos nulos de pleno derecho.", b: "Los actos anulables, subsanando los vicios de que adolezcan.", c: "Los actos que constituyan infracción penal.", d: "Ninguno, la invalidez es irreversible.", correct: "b", art: "Art. 52.1", expl: "La Administración podrá convalidar los actos anulables. Los nulos no son convalidables.", err: "Error frecuente: Intentar convalidar un acto nulo de pleno derecho (es imposible)." },
+        { id: 20, block: 'b7', q: "Si un vicio consiste en incompetencia jerárquica (no materia), ¿quién convalida el acto?", a: "El mismo órgano que lo dictó.", b: "El superior jerárquico del que dictó el acto.", c: "El Consejo de Ministros.", d: "No es convalidable.", correct: "b", art: "Art. 52.3", expl: "Si el vicio consiste en incompetencia no determinante de nulidad, la convalidación la realiza el superior jerárquico.", err: "Trampa: Confundir con la subsanación por el propio órgano autor del acto." }
+    ];
+
+    let currentQuestions = [];
+    let correctCount = 0;
+    let answeredInSession = 0;
+
+    function startTest(mode) {
+        window.scrollTo(0,0);
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('header-main').classList.add('hidden');
+        document.getElementById('test-area').classList.remove('hidden');
+        document.getElementById('final-results').classList.add('hidden');
+        document.getElementById('questions-container').classList.remove('hidden');
+
+        if(mode === 'mixed') {
+            currentQuestions = [...db].sort(() => 0.5 - Math.random()).slice(0, 30);
+            document.getElementById('test-title').innerText = "Simulacro Mixto (30 Q)";
+        } else {
+            currentQuestions = db.filter(q => q.block === mode);
+            document.getElementById('test-title').innerText = "Bloque Temático";
+        }
+
+        correctCount = 0;
+        answeredInSession = 0;
+        renderQuiz();
+    }
+
+    function reviewErrors() {
+        let errors = JSON.parse(localStorage.getItem('admin_actos_errores')) || [];
+        if(errors.length === 0) {
+            alert("No tienes errores guardados actualmente.");
+            return;
+        }
+        currentQuestions = db.filter(q => errors.includes(q.id));
+        document.getElementById('main-menu').classList.add('hidden');
+        document.getElementById('test-area').classList.remove('hidden');
+        document.getElementById('test-title').innerText = `Repasando ${currentQuestions.length} errores`;
+        correctCount = 0;
+        answeredInSession = 0;
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        currentQuestions.forEach((q, index) => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            card.id = `card-${q.id}`;
+            card.innerHTML = `
+                <p><strong>${index + 1}. ${q.q}</strong></p>
+                <ul class="options-list" id="opts-${q.id}">
+                    <li onclick="checkAnswer(${q.id}, 'a')">A) ${q.a}</li>
+                    <li onclick="checkAnswer(${q.id}, 'b')">B) ${q.b}</li>
+                    <li onclick="checkAnswer(${q.id}, 'c')">C) ${q.c}</li>
+                    <li onclick="checkAnswer(${q.id}, 'd')">D) ${q.d}</li>
+                </ul>
+                <div class="feedback" id="fb-${q.id}"></div>
+            `;
+            container.appendChild(card);
+        });
+        updateScore();
+    }
+
+    function checkAnswer(id, choice) {
+        const q = db.find(item => item.id === id);
+        const card = document.getElementById(`card-${id}`);
+        if(card.classList.contains('answered')) return;
+        
+        card.classList.add('answered');
+        answeredInSession++;
+        const feedback = document.getElementById(`fb-${id}`);
+        const list = document.getElementById(`opts-${id}`).querySelectorAll('li');
+        
+        let isCorrect = choice === q.correct;
+        if(isCorrect) {
+            correctCount++;
+            removeError(id);
+        } else {
+            saveError(id);
+        }
+
+        list.forEach(li => {
+            let text = li.innerText.toLowerCase();
+            if(text.startsWith(q.correct + ")")) li.classList.add('correct');
+            if(!isCorrect && text.startsWith(choice + ")")) li.classList.add('incorrect');
+        });
+
+        feedback.style.display = 'block';
+        feedback.innerHTML = `
+            <span class="art-ref">Referencia Legal: ${q.art} de la Ley 39/2015</span>
+            <p>${q.expl}</p>
+            ${!isCorrect ? `<span class="error-reason"><strong>Ojo con la trampa:</strong> ${q.err}</span>` : ''}
+        `;
+
+        updateScore();
+        if(answeredInSession === currentQuestions.length) showFinalScore();
+    }
+
+    function updateScore() {
+        const scoreDisplay = document.getElementById('live-score');
+        if(answeredInSession === 0) scoreDisplay.innerText = "Nota: -";
+        else {
+            let nota = (correctCount / answeredInSession * 10).toFixed(2);
+            scoreDisplay.innerText = `Nota: ${nota}/10 (${correctCount}/${answeredInSession})`;
+            scoreDisplay.style.color = nota >= 5 ? 'var(--success)' : 'var(--danger)';
+        }
+    }
+
+    function showFinalScore() {
+        const resultsDiv = document.getElementById('final-results');
+        const scoreText = document.getElementById('score-text');
+        let nota = (correctCount / currentQuestions.length * 10).toFixed(2);
+        
+        resultsDiv.classList.remove('hidden');
+        scoreText.innerHTML = `¡Test Finalizado!<br>Puntuación: ${nota} / 10<br><small>(${correctCount} correctas de ${currentQuestions.length})</small>`;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+
+    function saveError(id) {
+        let errors = JSON.parse(localStorage.getItem('admin_actos_errores')) || [];
+        if(!errors.includes(id)) errors.push(id);
+        localStorage.setItem('admin_actos_errores', JSON.stringify(errors));
+    }
+
+    function removeError(id) {
+        let errors = JSON.parse(localStorage.getItem('admin_actos_errores')) || [];
+        errors = errors.filter(e => e !== id);
+        localStorage.setItem('admin_actos_errores', JSON.stringify(errors));
+    }
+
+    function exitTest() {
+        document.getElementById('test-area').classList.add('hidden');
+        document.getElementById('main-menu').classList.remove('hidden');
+        document.getElementById('header-main').classList.remove('hidden');
+        window.scrollTo(0,0);
+    }
+</script>
+
+</body>
+</html>
